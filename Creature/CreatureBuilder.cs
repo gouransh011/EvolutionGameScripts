@@ -14,6 +14,9 @@ namespace EvoCreatures.Creature
         public GameObject TorsoPrefab;
         public GameObject LimbSegmentPrefab; // simple capsule w/ ArticulationBody, reused per limb
 
+        [Tooltip("Optional prefabs indexed by LimbSlotGene.LimbVariant (e.g. 0 = Narrow Fin, 1 = Wide Fin).")]
+        public List<GameObject> LimbVariantPrefabs = new();
+
         // [slot][segment]. Empty lists represent dormant slots. Keeping this
         // hierarchy lets controllers address shoulder and elbow independently.
         private readonly List<List<ArticulationBody>> _slotSegmentJoints = new();
@@ -66,7 +69,8 @@ namespace EvoCreatures.Creature
 
                 for (int segment = 0; segment < segmentCount; segment++)
                 {
-                    var limbGO = Instantiate(LimbSegmentPrefab, parent);
+                    GameObject segmentPrefab = GetLimbPrefab(slotGene.LimbVariant);
+                    var limbGO = Instantiate(segmentPrefab, parent);
                     if (segment == 0)
                     {
                         limbGO.transform.localPosition = def.AnchorLocalPosition;
@@ -96,6 +100,16 @@ namespace EvoCreatures.Creature
                     parent = limbGO.transform;
                 }
             }
+        }
+
+        private GameObject GetLimbPrefab(int variant)
+        {
+            if (LimbVariantPrefabs != null && LimbVariantPrefabs.Count > 0)
+            {
+                int idx = Mathf.Abs(variant) % LimbVariantPrefabs.Count;
+                if (LimbVariantPrefabs[idx] != null) return LimbVariantPrefabs[idx];
+            }
+            return LimbSegmentPrefab;
         }
 
         private static void ConfigureJoint(ArticulationBody joint, Vector3 parentAnchor, Quaternion parentRotation)

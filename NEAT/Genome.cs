@@ -92,12 +92,27 @@ namespace EvoCreatures.NEAT
         // grown. Deliberately kept separate from the NN mutation operators above:
         // this never touches Nodes/Connections, so it can't desync innovation
         // tracking. CreatureBuilder just needs to be told to rebuild afterward.
-        public void MutateLimbSlots(Random rng, float toggleChance = 0.05f)
+        public void MutateLimbSlots(
+            Random rng,
+            float toggleChance = 0.05f,
+            float segmentMutateChance = 0.05f,
+            int maxSegments = 2,
+            float variantMutateChance = 0.05f,
+            int variantCount = 2)
         {
             foreach (var slot in LimbSlots)
             {
                 if (rng.NextDouble() < toggleChance)
                     slot.Active = !slot.Active;
+
+                if (maxSegments > 1 && rng.NextDouble() < segmentMutateChance)
+                {
+                    int delta = rng.Next(2) == 0 ? -1 : 1;
+                    slot.SegmentCount = Math.Max(1, Math.Min(maxSegments, slot.SegmentCount + delta));
+                }
+
+                if (variantCount > 1 && rng.NextDouble() < variantMutateChance)
+                    slot.LimbVariant = rng.Next(variantCount);
             }
         }
 
@@ -133,6 +148,7 @@ namespace EvoCreatures.NEAT
                 {
                     child.LimbSlots[i].Active = other.LimbSlots[i].Active;
                     child.LimbSlots[i].SegmentCount = other.LimbSlots[i].SegmentCount;
+                    child.LimbSlots[i].LimbVariant = other.LimbSlots[i].LimbVariant;
                 }
             }
 

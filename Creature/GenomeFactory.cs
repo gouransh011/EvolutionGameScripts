@@ -89,10 +89,12 @@ namespace EvoCreatures.Creature
 
             for (int slot = 0; slot < template.SlotCount; slot++)
             {
-                // Start with a random subset of slots active so the initial
-                // population isn't uniform - gives selection something to work with immediately.
+                // Start with a random subset of slots, segment counts, and variants
+                // so the initial population has morphological diversity immediately.
                 bool active = rng.NextDouble() < 0.5;
-                genome.LimbSlots.Add(new LimbSlotGene(slot, active, segmentCount: template.SegmentsPerLimb));
+                int segCount = rng.Next(1, template.SegmentsPerLimb + 1);
+                int variant = rng.Next(2);
+                genome.LimbSlots.Add(new LimbSlotGene(slot, active, limbVariant: variant, segmentCount: segCount));
             }
 
             return (genome, layout, tracker);

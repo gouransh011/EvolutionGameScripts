@@ -20,6 +20,10 @@ namespace EvoCreatures.NEAT
         public float AddConnectionChance = 0.08f;
         public float AddNodeChance = 0.03f;
         public float LimbSlotToggleChance = 0.05f;
+        public float SegmentMutateChance = 0.05f;
+        public float LimbVariantMutateChance = 0.05f;
+        public int MaxSegmentsPerLimb = 2;
+        public int LimbVariantCount = 2;
 
         private readonly InnovationTracker _tracker;
         private readonly Random _rng;
@@ -103,7 +107,13 @@ namespace EvoCreatures.NEAT
             if (_rng.NextDouble() < WeightMutationChance) child.MutateWeights(_rng);
             if (_rng.NextDouble() < AddConnectionChance) child.MutateAddConnection(_rng, _tracker);
             if (_rng.NextDouble() < AddNodeChance) child.MutateAddNode(_rng, _tracker);
-            child.MutateLimbSlots(_rng, LimbSlotToggleChance);
+            child.MutateLimbSlots(
+                _rng,
+                LimbSlotToggleChance,
+                SegmentMutateChance,
+                MaxSegmentsPerLimb,
+                LimbVariantMutateChance,
+                LimbVariantCount);
 
             // Replace in place (not remove+add) so slot index stays stable for the caller.
             Genomes[worstIndex] = child;

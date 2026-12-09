@@ -65,6 +65,7 @@ namespace EvoCreatures.Simulation
             _layout = layout;
             _tracker = tracker;
             _population = new RtNeatPopulation(_tracker, seed: 999);
+            _population.MaxSegmentsPerLimb = Template.SegmentsPerLimb;
             _population.OnGenomeReplaced += HandleGenomeReplaced;
 
             _population.AddInitial(firstGenome);
