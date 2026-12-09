@@ -45,14 +45,15 @@ namespace EvoCreatures.Creature
             float pitch = Mathf.DeltaAngle(0, euler.x) / 180f;
             float roll = Mathf.DeltaAngle(0, euler.z) / 180f;
 
-            Vector3 toFood = Food != null ? Food.GetNearestFoodDirection(torsoTf.position) : Vector3.zero;
+            Vector3 toFoodWorld = Food != null ? Food.GetNearestFoodDirection(torsoTf.position) : Vector3.zero;
+            Vector3 toFoodLocal = torsoTf.InverseTransformDirection(toFoodWorld);
             float submersion = Water != null ? Water.GetSubmersionFraction(torsoTf.position.y, 0.3f) : 0f;
 
             var core = _layout.CoreSensorIds;
             if (core.Count > 0) _brain.SetInput(core[0], pitch);
             if (core.Count > 1) _brain.SetInput(core[1], roll);
-            if (core.Count > 2) _brain.SetInput(core[2], toFood.x);
-            if (core.Count > 3) _brain.SetInput(core[3], toFood.z);
+            if (core.Count > 2) _brain.SetInput(core[2], toFoodLocal.x);
+            if (core.Count > 3) _brain.SetInput(core[3], toFoodLocal.z);
             if (core.Count > 4) _brain.SetInput(core[4], submersion);
 
             // Per-segment sensors: each upper/lower joint is independently

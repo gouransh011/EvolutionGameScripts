@@ -17,6 +17,12 @@ namespace EvoCreatures.Environment
         public float LinearDragCoefficient = 2.5f;
         public float AngularDragCoefficient = 0.5f;
 
+        [Tooltip("Extra sideways resistance on the torso so it glides forward cleanly.")]
+        public float TorsoSideDragMultiplier = 2.5f;
+
+        [Tooltip("Extra resistance on the flat face (local Z) of each fin so wagging creates thrust.")]
+        public float FinFaceDragMultiplier = 4.0f;
+
         private CreatureBuilder _builder;
 
         private void Awake() => _builder = GetComponent<CreatureBuilder>();
@@ -25,12 +31,12 @@ namespace EvoCreatures.Environment
         {
             if (Water == null || _builder == null || _builder.Torso == null) return;
 
-            ApplyToBody(_builder.Torso);
+            ApplyToBody(_builder.Torso, isTorso: true);
             foreach (var joint in _builder.ActiveJoints)
-                ApplyToBody(joint);
+                ApplyToBody(joint, isTorso: false);
         }
 
-        private void ApplyToBody(ArticulationBody body)
+        private void ApplyToBody(ArticulationBody body, bool isTorso)
         {
             Vector3 pos = body.worldCenterOfMass;
             if (!Water.ContainsXZ(pos)) return;
@@ -42,10 +48,16 @@ namespace EvoCreatures.Environment
             Vector3 buoyantForce = Vector3.up * (BuoyancyCoefficient * submersion * body.mass * gravityMag);
             body.AddForce(buoyantForce, ForceMode.Force);
 
-            // Opposes velocity, scaled by submersion - this is what turns
-            // "flail limbs for free movement" into "push against resistance
-            // to actually get anywhere," which is the whole point.
-            Vector3 dragForce = -body.linearVelocity * (LinearDragCoefficient * submersion);
+            // Split velocity along local Z (forward on torso, flat paddle normal on fins)
+            // so torso glides forward while fins push strongly against water.
+            Vector3 axisZ = body.transform.forward;
+            Vector3 velAlongZ = axisZ * Vector3.Dot(body.linearVelocity, axisZ);
+            Vector3 velPerpZ = body.linearVelocity - velAlongZ;
+
+            float dragZ = isTorso ? LinearDragCoefficient : LinearDragCoefficient * FinFaceDragMultiplier;
+            float dragPerp = isTorso ? LinearDragCoefficient * TorsoSideDragMultiplier : LinearDragCoefficient * 0.5f;
+
+            Vector3 dragForce = -(velAlongZ * dragZ + velPerpZ * dragPerp) * submersion;
             body.AddForce(dragForce, ForceMode.Force);
 
             Vector3 dragTorque = -body.angularVelocity * (AngularDragCoefficient * submersion);
